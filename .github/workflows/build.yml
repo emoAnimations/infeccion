@@ -22,12 +22,13 @@ jobs:
           "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: Setup Geode SDK
-        shell: pwsh
-        run: |
-          $sdkPath = "$env:RUNNER_TEMP\geode-sdk"
-          New-Item -ItemType Directory -Path $sdkPath -Force | Out-Null
-          "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
-          geode sdk install "$sdkPath"
+    shell: pwsh
+    run: |
+      $sdkPath = "$env:RUNNER_TEMP\geode-sdk"
+      New-Item -ItemType Directory -Path $sdkPath -Force | Out-Null
+      "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+      geode config setup --sdk "$sdkPath" --gd "" --geode ""
+      geode sdk install "$sdkPath"
 
       - name: Build Mod
         shell: pwsh
