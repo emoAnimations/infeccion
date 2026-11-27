@@ -23,7 +23,11 @@ jobs:
 
       - name: Setup Geode SDK
         shell: pwsh
-        run: geode sdk install 6.0.0-alpha.1 --exact
+        run: |
+          $sdkPath = "$env:RUNNER_TEMP\geode-sdk"
+          New-Item -ItemType Directory -Path $sdkPath -Force | Out-Null
+          "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          geode sdk install "$sdkPath"
 
       - name: Build Mod
         shell: pwsh
