@@ -1,0 +1,12 @@
+{
+    "geode": "6.0.0-alpha.1",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091"
+    },
+    "version": "v1.0.0",
+    "id": "emoanimaciones.infection",
+    "name": "Infection",
+    "developer": "emoAnimaciones",
+    "description": "Secret button on the Stereo Madness difficulty face that leads to a phase-based infected level."
+}
