@@ -12,16 +12,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Geode CLI
-        uses: geode-sdk/setup-geode@v1
-        with:
-          sdk-version: 6.0.0-alpha.1
+      - name: Install Geode CLI
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -like "*win*.zip" } | Select-Object -First 1
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "geode-cli.zip"
+          Expand-Archive -Path "geode-cli.zip" -DestinationPath "$env:RUNNER_TEMP\geode-cli" -Force
+          "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
 
-      - name: Configure CMake
-        run: cmake -B build -G "Visual Studio 17 2022" -A Win32 -DGEODE_TARGET_PLATFORM=win32
+      - name: Setup Geode SDK
+        shell: pwsh
+        run: geode sdk install 6.0.0-alpha.1 --exact
 
       - name: Build Mod
-        run: cmake --build build --config Release
+        shell: pwsh
+        run: geode build --platform win32
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
