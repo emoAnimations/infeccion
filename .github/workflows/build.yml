@@ -8,8 +8,6 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    env:
-      GEODE_SDK: ${{ runner.temp }}/geode
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
