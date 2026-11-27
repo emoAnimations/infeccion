@@ -1,3 +1,4 @@
+
 name: Build Geode Mod
 
 on:
@@ -6,36 +7,45 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build:
+    name: Build ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - name: Windows PC
+            os: windows-latest
+            target: Win64
+
+          - name: Android Mobile
+            os: ubuntu-latest
+            target: Android64
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Install Geode CLI
-        shell: pwsh
-        run: |
-          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
-          $asset = $release.assets | Where-Object { $_.name -like "*win*.zip" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "geode-cli.zip"
-          Expand-Archive -Path "geode-cli.zip" -DestinationPath "$env:RUNNER_TEMP\geode-cli" -Force
-          "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Append
-
-      - name: Setup Geode SDK
-    shell: pwsh
-    run: |
-      $sdkPath = "$env:RUNNER_TEMP\geode-sdk"
-      New-Item -ItemType Directory -Path $sdkPath -Force | Out-Null
-      "GEODE_SDK=$sdkPath" | Out-File -FilePath $env:GITHUB_ENV -Append
-      geode config setup --sdk "$sdkPath" --gd "" --geode ""
-      geode sdk install "$sdkPath"
-
-      - name: Build Mod
-        shell: pwsh
-        run: geode build --platform win32
-
-      - name: Upload .geode artifact
-        uses: actions/upload-artifact@v4
+      - name: Build Infection
+        uses: geode-sdk/build-geode-mod@main
         with:
-          name: infeccion-windows-geode
-          path: build/*.geode
+          sdk: given
+          target: ${{ matrix.config.target }}
+          combine: true
+
+  package:
+    name: Package Infection
+    runs-on: ubuntu-latest
+    needs: [build]
+
+    steps:
+      - name: Combine platforms
+        uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+
+      - name: Upload Infection
+        uses: actions/upload-artifact@v7
+        with:
+          name: Infection-PC-Android
+          path: ${{ steps.build.outputs.build-output }}
