@@ -20,10 +20,10 @@ jobs:
           sdk-version: 6.0.0-alpha.1
 
       - name: Configure CMake
-        cmake -B build -G "Visual Studio 17 2022" -A Win32 -DGEODE_TARGET_PLATFORM=win32
+        run: cmake -B build -G "Visual Studio 17 2022" -A Win32 -DGEODE_TARGET_PLATFORM=win32
 
       - name: Build Mod
-        cmake --build build --config Release
+        run: cmake --build build --config Release
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
